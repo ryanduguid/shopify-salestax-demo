@@ -109,6 +109,12 @@ class NexusTests(unittest.TestCase):
             with self.subTest(field=field, value=value), self.assertRaises(ValueError):
                 self.result(**{field: value})
 
+    def test_text_and_date_input_types_are_checked(self):
+        for fields, diagnostic in (({"sales_basis": 42}, "sales_basis must be text"),
+                                   ({"period_start": 20250101}, "period_start must use YYYY-MM-DD")):
+            with self.subTest(fields=fields), self.assertRaisesRegex(ValueError, diagnostic):
+                self.result(**fields)
+
     def test_unknown_state_and_rule_contract_are_incomplete(self):
         self.assertFalse(self.result("ZZ")["complete"])
         self.skill["rules"] = {}

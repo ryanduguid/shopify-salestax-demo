@@ -2,6 +2,7 @@ import contextlib
 import io
 import json
 import os
+import sys
 from pathlib import Path
 import tempfile
 import unittest
@@ -11,10 +12,25 @@ os.environ["OA_MCP_TOKEN"] = ""
 os.environ["OA_MCP_URL"] = "https://example.invalid"
 
 import pipeline
+import shopify_client
 from oa_client import OAClient
 
 
 class JsonContractTests(unittest.TestCase):
+    def test_oversized_integer_preserves_other_input_fields(self):
+        prior_limit = sys.get_int_max_str_digits()
+        self.addCleanup(sys.set_int_max_str_digits, prior_limit)
+        limit = sys.int_info.str_digits_check_threshold
+        sys.set_int_max_str_digits(limit)
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "oversized.json"
+            source.write_text('{"state":"IL","period_orders":' + "9" * (limit + 1) + "}", encoding="utf-8")
+            summary = shopify_client.extract(str(source))[0]
+        facts = shopify_client.normalize(summary, partial=True)
+        self.assertEqual(facts["state"], "IL")
+        self.assertIsNone(facts["orders"])
+        self.assertIn("period_orders must be a decimal number", facts["input_errors"])
+
     def test_duplicate_provider_properties_fail_at_both_boundaries(self):
         skill = '{"rules":{},"rules":{"different":true}}'
         responses = [
