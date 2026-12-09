@@ -52,8 +52,17 @@ class NexusTests(unittest.TestCase):
                 self.assertIs(self.result("NY", period_sales=amount, period_orders=orders)["threshold_met"], met)
 
     def test_illinois_no_longer_uses_transaction_count(self):
-        self.assertIs(self.result(period_sales="1", period_orders=1000)["threshold_met"], False)
-        self.assertIs(self.result(period_sales="100000", period_orders=0)["threshold_met"], True)
+        for orders in (0, 1, 10, 199, 200, 201, 300, 1000, 10000):
+            with self.subTest(orders=orders):
+                below = self.result(period_sales="99999.99", period_orders=orders)
+                self.assertIs(below["threshold_met"], False)
+                self.assertIs(self.result(period_sales="100000", period_orders=orders)["threshold_met"], True)
+
+    def test_home_state_below_threshold_still_needs_a_separate_nexus_check(self):
+        for registered in (False, True):
+            result = self.result(period_sales="1", home_state=True, registered=registered)
+            self.assertIs(result["threshold_met"], False)
+            self.assertIn("does not establish nexus", result["detail"])
 
     def test_california_checks_each_year_separately(self):
         self.assertIs(self.result("CA", period_sales="1", prior_year_sales="500001")["threshold_met"], True)
