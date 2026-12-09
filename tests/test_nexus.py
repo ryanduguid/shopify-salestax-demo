@@ -52,6 +52,8 @@ class NexusTests(unittest.TestCase):
                 self.assertIs(self.result("NY", period_sales=amount, period_orders=orders)["threshold_met"], met)
 
     def test_illinois_no_longer_uses_transaction_count(self):
+        self.assertEqual(self.skill["rules"]["covered_from"], "2026-01-01")
+        self.assertIsNone(self.skill["rules"]["thresholds"]["IL"]["orders"])
         for orders in (0, 1, 10, 199, 200, 201, 300, 1000, 10000):
             with self.subTest(orders=orders):
                 below = self.result(period_sales="99999.99", period_orders=orders)
