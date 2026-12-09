@@ -8,7 +8,7 @@ import textwrap
 
 import shopify_client
 import nexus_check
-from oa_client import OAClient
+from oa_client import OAClient, format_trust
 from reporting import configure_output, safe_text
 
 
@@ -41,8 +41,7 @@ def run(source: str, oa: OAClient) -> bool:
         if facts["state"] == "NY":
             orders = "unknown" if facts["orders"] is None else str(facts["orders"])
             print(f"    Eligible sales count: {orders}")
-        trust = ("unverified sample rules" if verdict["provenance"] == "sample"
-                 else "provider metadata; not independently verified")
+        trust = safe_text(format_trust(skill, live=oa.live))
         print(f"    OpenAccountants → {safe_text(verdict.get('oa_skill_name') or 'state thresholds')} ({trust})")
         marker = "ℹ️" if verdict["status"] == "info" else "⚠️"
         print(f"    {marker} {safe_text(verdict['headline'])}")

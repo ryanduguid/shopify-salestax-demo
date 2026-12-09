@@ -117,8 +117,11 @@ threshold comparison.
 JSON-RPC adapter and requires `OA_MCP_TOKEN` configured outside the repository.
 The live authentication and response contract remain unverified; failed calls
 never fall back to samples. Only the exact `state-threshold-screen-v1` contract
-in `nexus_rules.py` is supported. Provider metadata is reported information,
-not independent attestation.
+in `nexus_rules.py` is supported.
+
+Bundled rules are unverified samples. In live mode the report names an
+accountant only when the provider marks the skill as approved and supplies a
+name. This describes the skill. Review each result separately.
 
 JSON inputs and provider responses reject duplicate object properties and
 non-standard numeric constants instead of silently choosing a value.
